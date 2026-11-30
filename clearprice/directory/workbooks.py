@@ -211,16 +211,18 @@ def validate_files(files, indexed):
             rows.extend(read_file(file.name, file.content))
         except ValueError as exc:
             errors.append(f"{file.name}: {exc}")
-    seen_urls, seen_ids = set(), set()
+    seen_entries, seen_ids = set(), set()
     for row in rows:
         label = f"{row['upload_file']} / Providers row {row['upload_row']}"
         rid = row["record_id"]
-        if row["url"] in seen_urls or (rid and rid in seen_ids):
+        entry = (row["url"].rstrip("/").lower(), row["name"].strip().lower())
+        if entry in seen_entries or (rid and rid in seen_ids):
             errors.append(
-                label + ": duplicate website or directory record ID across the selected files."
+                label + ": duplicate provider across the selected files."
             )
-        seen_urls.add(row["url"])
-        seen_ids.add(rid)
+        seen_entries.add(entry)
+        if rid:
+            seen_ids.add(rid)
         if rid:
             issue = validate_record(row, indexed)
             if issue:

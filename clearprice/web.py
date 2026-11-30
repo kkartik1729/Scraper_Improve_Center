@@ -456,17 +456,19 @@ async def start_scan(payload: ScanInput):
             if row["record_id"]:
                 selected.append(indexed[row["record_id"]])
             hospitals.append(row)
-        urls_seen, ids_seen = set(), set()
+        entries_seen, ids_seen = set(), set()
         for hospital in hospitals:
             rid = hospital.get("record_id")
-            if (hospital["url"] in urls_seen and (payload.urls or payload.files)) or (
+            entry = (hospital["url"].rstrip("/").lower(), hospital["name"].strip().lower())
+            if (entry in entries_seen and (payload.urls or payload.files)) or (
                 rid and rid in ids_seen
             ):
                 raise ValueError(
                     "Duplicate provider across Excel files, selected records or typed URLs. Include each provider once."
                 )
-            urls_seen.add(hospital["url"])
-            ids_seen.add(rid)
+            entries_seen.add(entry)
+            if rid:
+                ids_seen.add(rid)
     except ValueError as exc:
         raise HTTPException(400, str(exc))
     if not hospitals or len(hospitals) > (20 if payload.urls and not payload.files else 20000):
