@@ -47,7 +47,17 @@ def name_key(name):
 
 
 def hosts(urls):
-    return {(urlsplit(u).hostname or "").removeprefix("www.") for u in urls if u}
+    result = set()
+    for u in urls:
+        if not u:
+            continue
+        try:
+            h = urlsplit(u).hostname
+            if h:
+                result.add(h.removeprefix("www."))
+        except Exception:
+            continue
+    return result
 
 
 class FacilityIndex:

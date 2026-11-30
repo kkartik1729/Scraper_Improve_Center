@@ -1,13 +1,13 @@
 """Conservative comparisons of explicit exam details; no inferred medical code mappings."""
 
 import re
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 
 
 def exam_scope(text, modality="", cpt="", context=""):
     text = str(text or "").lower()
-    text = re.sub(r"\bw/o\s*", "without ", text)
-    text = re.sub(r"\bw/\s*", "with ", text)
+    text = re.sub(r"\bw/(?:out|o)(?=\s|$|[,&)])\s*", "without ", text, flags=re.I)
+    text = re.sub(r"\bw/\s*", "with ", text, flags=re.I)
     modalities = [
         name
         for name, pattern in [
@@ -100,7 +100,15 @@ def amounts(text):
     found = re.findall(r"(?:\$|USD\s*)([\d,]+(?:\.\d+)?)", str(text), re.I)
     if not found and re.fullmatch(r"\s*\d+(?:\.\d+)?\s*", str(text)):
         found = [str(text).strip()]
-    return {Decimal(n.replace(",", "")) for n in found}
+    res = set()
+    for n in found:
+        cleaned = n.replace(",", "").strip()
+        if cleaned and re.search(r"\d", cleaned):
+            try:
+                res.add(Decimal(cleaned))
+            except InvalidOperation:
+                continue
+    return res
 
 
 def compare_exam(old, new, new_scope=None, modality=""):

@@ -86,7 +86,10 @@ def refresh(record):
         "Email source",
         "Phone source",
     ]:
-        extra.extend(re.findall(r'https?://[^\s<>"\)]+', source.get(field, "")))
+        for matched_url in re.findall(r'https?://[^\s<>"\]\)]+', source.get(field, "")):
+            cleaned_url = matched_url.rstrip(",.;:")
+            if cleaned_url:
+                extra.append(cleaned_url)
     record["urls"] = list(dict.fromkeys(record.get("urls", []) + extra))
     for attr, key in [
         ("name", "Center or operator"),
@@ -361,7 +364,7 @@ class Store:
                 "SELECT body FROM proposals WHERE json_extract(body,'$.status') IN ('approved','needs_review')"
             ):
                 candidate = json.loads(body)
-                if candidate.get("manual_approval") and candidate.get("field") not in MULTI_FIELDS:
+                if candidate.get("manual_approval") and candidate.get("field") == "Current supported address":
                     k = (candidate.get("record_id"), candidate.get("field"))
                     manual_values.setdefault(k, set()).add(
                         str(field_key(candidate["field"], candidate["value"]))
@@ -407,6 +410,7 @@ class Store:
 
                 if (
                     p.get("manual_approval")
+                    and p.get("field") == "Current supported address"
                     and len(manual_values.get((p.get("record_id"), p.get("field")), set())) > 1
                 ):
                     block(
@@ -517,7 +521,8 @@ class Store:
                             "Conflicting existing value; use source review rather than automatic replacement."
                         )
                         continue
-                    evidence = json.loads(row["source"].get("Enrichment provenance JSON", "[]"))
+                    evidence_raw = row["source"].get("Enrichment provenance JSON") or "[]"
+                    evidence = json.loads(evidence_raw)
                     evidence.append(
                         {
                             "proposal_id": key,

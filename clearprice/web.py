@@ -98,7 +98,7 @@ async def lifespan(app):
                 )
                 save(job)
             JOBS[job["id"]] = job
-        except (ValueError, KeyError):
+        except Exception:
             continue
     yield
     pending = list(TASKS)
@@ -382,7 +382,7 @@ def scan_template():
 
 class ScanWorkbook(BaseModel):
     name: str = Field(max_length=255)
-    content: str = Field(max_length=2800000)
+    content: str = Field(max_length=70000000)
 
 
 @app.get("/api/apify/template.xlsx")
@@ -418,7 +418,7 @@ async def apify_prepare_excel(payload: ScanWorkbook):
 
 class ScanInput(BaseModel):
     concurrency: int = Field(4, ge=1, strict=True)
-    files: list[ScanWorkbook] = Field(default_factory=list, max_length=10)
+    files: list[ScanWorkbook] = Field(default_factory=list, max_length=50)
     urls: list[str] = Field(default_factory=list, max_length=20)
     record_ids: list[str] = Field(default_factory=list, max_length=20000)
     max_pages: int | None = Field(None, ge=1)
@@ -469,10 +469,10 @@ async def start_scan(payload: ScanInput):
             ids_seen.add(rid)
     except ValueError as exc:
         raise HTTPException(400, str(exc))
-    if not hospitals or len(hospitals) > (20 if payload.urls or payload.files else 20000):
+    if not hospitals or len(hospitals) > (20 if payload.urls and not payload.files else 20000):
         raise HTTPException(
             400,
-            "Select directory records, or use up to 20 providers when including Excel files or typed URLs.",
+            "Select directory records or Excel files with up to 20,000 providers, or enter up to 20 typed URLs.",
         )
     job = {
         "id": uuid.uuid4().hex,

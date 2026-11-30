@@ -551,11 +551,11 @@ $('clearScanFiles').addEventListener('click', () => {
   updateScanFiles();
 });
 async function scanWorkbooks(files = [...$('scanFiles').files]) {
-  if (files.length > 10) throw new Error('Select no more than 10 Excel files.');
+  if (files.length > 50) throw new Error('Select no more than 50 Excel files.');
   for (const file of files) {
     if (!/\.xlsx$/i.test(file.name))
       throw new Error(file.name + ': only .xlsx files are accepted.');
-    if (file.size > 2 * 1024 * 1024) throw new Error(file.name + ': file exceeds 2 MB.');
+    if (file.size > 50 * 1024 * 1024) throw new Error(file.name + ': file exceeds 50 MB.');
   }
   return Promise.all(
     files.map(

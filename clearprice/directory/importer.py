@@ -53,7 +53,10 @@ def parse_directory(text):
             "Phone source",
             "Additional official sources",
         ]:
-            urls.extend(re.findall(r'https?://[^\s<>"\)]+', source.get(key, "")))
+            for matched_url in re.findall(r'https?://[^\s<>"\]\)]+', source.get(key, "")):
+                cleaned_url = matched_url.rstrip(",.;:")
+                if cleaned_url:
+                    urls.append(cleaned_url)
         records.append(
             {
                 "id": record_id,

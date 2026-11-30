@@ -100,7 +100,12 @@ document.addEventListener('click', async (event) => {
     await api('/api/enrichment/review', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ids: [proposal.id], status: 'approved', manual_override: true }),
+      body: JSON.stringify({
+        ids: [proposal.id],
+        status: 'approved',
+        manual_override: true,
+        replace_existing: proposal.kind === 'conflict',
+      }),
     });
     $('applyNotice').textContent =
       'Imported source manually approved. Use Apply to save the reviewed update.';

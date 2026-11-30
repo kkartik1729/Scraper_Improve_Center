@@ -160,7 +160,7 @@ def import_job(ledger, key, repository, existing=None, max_batches=None):
             error = True
         if isinstance(debug.get("statusCode"), int) and debug["statusCode"] >= 400:
             error = True
-        if not raw or error or len(raw) > 5000000:
+        if not local and (not raw or error or len(raw) > 5000000):
             job["warnings"].append("Apify returned unusable/oversized content for " + requested)
             continue
         covered.add((batch_id, url_key(requested)))

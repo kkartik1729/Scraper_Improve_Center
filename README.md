@@ -5,6 +5,8 @@ reviewing source evidence, and maintaining an imaging-provider directory.
 Python/FastAPI serves the application; SQLite stores records and review history.
 Cloud fetching through Apify is optional and requires explicit paid-run consent.
 
+> 📖 **Setting up on a new laptop or for teammates?** See [TEAMMATE_SETUP_GUIDE.md](TEAMMATE_SETUP_GUIDE.md) for quick step-by-step instructions.
+
 ## Start the application
 
 Requires Python 3.11 or newer. Run `setup.bat` once, then double-click `run.bat`.

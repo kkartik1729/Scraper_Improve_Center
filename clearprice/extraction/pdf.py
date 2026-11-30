@@ -87,7 +87,7 @@ def extract_pdf_page(page, url, number, document_context=""):
     plain = page.extract_text() or ""
     try:
         layout = page.extract_text(extraction_mode="layout") or ""
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, KeyError):
         layout = ""
     lines = layout.splitlines()
     table_records = []

@@ -82,6 +82,8 @@ class Portal:
             if job["snapshot"].get("actor_id", ACTOR_ID) != ACTOR_ID:
                 continue
             rows = ledger.list_batches(key)
+            if not rows:
+                continue
             first = rows[0]
             summary = ledger.summary(key, job=job, rows=rows)
             summary.update(

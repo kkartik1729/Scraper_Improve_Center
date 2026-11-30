@@ -110,8 +110,17 @@ def load_snapshot(path):
 
 
 def _load_checkpoint(path, journal):
-    with closing(sqlite3.connect(f"{journal.as_uri()}?mode=ro", uri=True)) as db:
+    # Try ro first, but if hot-journal recovery is needed, fallback to rw
+    try:
+        db = sqlite3.connect(f"{journal.resolve().as_uri()}?mode=ro", uri=True)
         db.execute("BEGIN")
+    except sqlite3.OperationalError:
+        try:
+            db = sqlite3.connect(str(journal.resolve()))
+            db.execute("BEGIN")
+        except Exception:
+            return None
+    with closing(db):
         state = dict(db.execute("SELECT key, value FROM state"))
         if json.loads(state.get("base", "null")) != signature(path) or "metadata" not in state:
             return None

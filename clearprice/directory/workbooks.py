@@ -37,9 +37,9 @@ def template(*, apify=False):
                     ],
                     [
                         "Limits",
-                        "One .xlsx file, up to 2 MB and 20,000 provider rows."
+                        "One .xlsx file, up to 50 MB and 20,000 provider rows."
                         if apify
-                        else "Up to 10 .xlsx files, 2 MB each, and 20 total providers including selected directory records and typed URLs.",
+                        else "Up to 50 .xlsx files, 50 MB each, and up to 20,000 total providers.",
                     ],
                     [
                         "Validation",
@@ -66,15 +66,15 @@ def xml(z, path):
     return ET.fromstring(data)
 
 
-def read_file(name, encoded, *, max_rows=20):
+def read_file(name, encoded, *, max_rows=20000):
     if not name.lower().endswith(".xlsx"):
         raise ValueError("Only .xlsx files are accepted; download the template.")
     try:
         raw = base64.b64decode(encoded, validate=True)
-        if len(raw) > 2 * 1024 * 1024:
-            raise ValueError("File exceeds 2 MB.")
+        if len(raw) > 50 * 1024 * 1024:
+            raise ValueError("File exceeds 50 MB.")
         with zipfile.ZipFile(io.BytesIO(raw)) as z:
-            if len(z.infolist()) > 150 or sum(i.file_size for i in z.infolist()) > 12 * 1024 * 1024:
+            if len(z.infolist()) > 500 or sum(i.file_size for i in z.infolist()) > 200 * 1024 * 1024:
                 raise ValueError("Workbook exceeds the supported size.")
             if any(
                 "vbaproject" in n.lower() or "externallinks/" in n.lower() for n in z.namelist()
