@@ -132,10 +132,30 @@ async def public_url(url):
     return url
 
 
+def document_url(url):
+    return bool(re.search(r"\.(pdf|csv|json|xml|zip)(?:$|\?)", url, re.I))
+
+
 def same_site(url, seed):
-    return (urlsplit(url).hostname or "").removeprefix("www.") == (
-        urlsplit(seed).hostname or ""
-    ).removeprefix("www.")
+    h_url = (urlsplit(url).hostname or "").removeprefix("www.").lower()
+    h_seed = (urlsplit(seed).hostname or "").removeprefix("www.").lower()
+    if h_url == h_seed:
+        return True
+    if h_url.endswith("." + h_seed) or h_seed.endswith("." + h_url):
+        return True
+    if document_url(url) or "standardcharges" in url.lower() or "hpt" in url.lower():
+        allowed_cdns = (
+            "blob.core.windows.net",
+            "amazonaws.com",
+            "cloudfront.net",
+            "sitecorecloud.io",
+            "inmediata.com",
+            "azureedge.net",
+        )
+        if any(h_url.endswith(cdn) for cdn in allowed_cdns):
+            return True
+    return False
+
 
 
 async def _fetch_once(client, url, seed):
@@ -158,10 +178,6 @@ async def _fetch_once(client, url, seed):
 
 
 FETCH_MODE = ContextVar("fetch_mode", default="normal")
-
-
-def document_url(url):
-    return bool(re.search(r"\.(pdf|csv|json|xml|zip)(?:$|\?)", url, re.I))
 
 
 def transient_error(exc):
