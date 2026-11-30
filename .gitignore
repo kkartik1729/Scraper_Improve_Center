@@ -10,6 +10,7 @@ htmlcov/
 
 # User data, generated exports, and local credentials
 data/
+data_*/
 exports/
 .env
 .env.*

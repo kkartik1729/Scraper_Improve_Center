@@ -9,7 +9,9 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from functools import partial
 
-from clearprice.paths import DATA_DIR
+from pathlib import Path
+
+from clearprice.paths import DATA_DIR, PROJECT_ROOT
 
 # Dedicated workers prevent the default executor (also used for DNS/PDFs)
 # from silently imposing a lower rendering limit on machines with fewer cores.
@@ -116,7 +118,11 @@ async def close_renderers():
     await asyncio.gather(*futures)
 
 
-BROWSER_DIR = DATA_DIR / "browsers"
+BROWSER_DIR = (
+    Path(os.environ["PLAYWRIGHT_BROWSERS_PATH"]).resolve()
+    if os.environ.get("PLAYWRIGHT_BROWSERS_PATH")
+    else (PROJECT_ROOT / "data" / "browsers")
+)
 os.environ.setdefault("PLAYWRIGHT_BROWSERS_PATH", str(BROWSER_DIR))
 
 

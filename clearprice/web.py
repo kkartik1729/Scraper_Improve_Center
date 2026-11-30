@@ -83,6 +83,7 @@ async def run_scan(job):
 
 @asynccontextmanager
 async def lifespan(app):
+    DATA.mkdir(parents=True, exist_ok=True)
     await asyncio.to_thread(store)
     for file in DATA.glob("*.json"):
         if file.name == "directory.json":
