@@ -143,7 +143,13 @@ def same_site(url, seed):
         return True
     if h_url.endswith("." + h_seed) or h_seed.endswith("." + h_url):
         return True
-    if document_url(url) or "standardcharges" in url.lower() or "hpt" in url.lower():
+    if (
+        document_url(url)
+        or "standardcharges" in url.lower()
+        or "hpt" in url.lower()
+        or "machine-readable" in url.lower()
+        or "price-transparency" in url.lower()
+    ):
         allowed_cdns = (
             "blob.core.windows.net",
             "amazonaws.com",
@@ -151,6 +157,9 @@ def same_site(url, seed):
             "sitecorecloud.io",
             "inmediata.com",
             "azureedge.net",
+            "claraprice.net",
+            "accureg.net",
+            "craneware.com",
         )
         if any(h_url.endswith(cdn) for cdn in allowed_cdns):
             return True
