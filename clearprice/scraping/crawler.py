@@ -152,8 +152,11 @@ def same_site(url, seed):
         or is_hpt_discovery(url)
         or "standardcharges" in url.lower()
         or "hpt" in url.lower()
+        or "mrf" in url.lower()
         or "machine-readable" in url.lower()
         or "price-transparency" in url.lower()
+        or "pricing-documents" in url.lower()
+        or "reports.aspx" in url.lower()
     ):
         allowed_cdns = (
             "blob.core.windows.net",
@@ -168,6 +171,11 @@ def same_site(url, seed):
             "website-files.com",
             "storage.googleapis.com",
             "akamaized.net",
+            "hyvehealthcare.com",
+            "panaceainc.com",
+            "hospitalpricetransparencyfiles.com",
+            "para-hcfs.com",
+            "bmhcc.org",
         )
         if any(h_url.endswith(cdn) for cdn in allowed_cdns):
             return True
@@ -695,6 +703,16 @@ async def _crawl_serial(job, save, limits=None):
                             "csv" in content_type
                             or "json" in content_type
                             or re.search(r"\.(csv|json)(?:\?|$)", final, re.I)
+                            or "mrfdownload" in final.lower()
+                            or (
+                                ("octet-stream" in content_type or "force-download" in content_type)
+                                and (
+                                    "standardcharges" in final.lower()
+                                    or raw[:512]
+                                    .lstrip(b"\xef\xbb\xbf \t\r\n")
+                                    .startswith((b"{", b"[", b"hospital_name"))
+                                )
+                            )
                         ):
                             records = await asyncio.to_thread(extract_mrf, raw, final)
                             entry["detail"] = (
