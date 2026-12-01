@@ -136,6 +136,10 @@ def document_url(url):
     return bool(re.search(r"\.(pdf|csv|json|xml|zip)(?:$|\?)", url, re.I))
 
 
+def is_hpt_discovery(url):
+    return bool(re.search(r"cms[-_]?hpt[^/]*\.txt$", urlsplit(url).path, re.I))
+
+
 def same_site(url, seed):
     h_url = (urlsplit(url).hostname or "").removeprefix("www.").lower()
     h_seed = (urlsplit(seed).hostname or "").removeprefix("www.").lower()
@@ -145,6 +149,7 @@ def same_site(url, seed):
         return True
     if (
         document_url(url)
+        or is_hpt_discovery(url)
         or "standardcharges" in url.lower()
         or "hpt" in url.lower()
         or "machine-readable" in url.lower()
@@ -160,6 +165,9 @@ def same_site(url, seed):
             "claraprice.net",
             "accureg.net",
             "craneware.com",
+            "website-files.com",
+            "storage.googleapis.com",
+            "akamaized.net",
         )
         if any(h_url.endswith(cdn) for cdn in allowed_cdns):
             return True
@@ -207,7 +215,7 @@ def transient_error(exc):
 
 
 async def fetch(client, url, seed):
-    discovery = urlsplit(url).path.endswith("/cms-hpt.txt")
+    discovery = is_hpt_discovery(url)
     document = document_url(url)
     mode = FETCH_MODE.get()
     attempts = 1 if discovery or (mode in ("fast", "slow") and not document) else 3
@@ -666,7 +674,7 @@ async def _crawl_serial(job, save, limits=None):
                         if cached:
                             entry["retrieved_at"] = cached[1]
                         rendered = False
-                        if urlsplit(final).path.endswith("/cms-hpt.txt"):
+                        if is_hpt_discovery(url) or is_hpt_discovery(final):
                             records = []
                             for linked in re.findall(
                                 r'https?://[^\s<>"\)]+', raw.decode("utf-8", "replace")
